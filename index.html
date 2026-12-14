@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Playlists">
+<meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme="dark"]{--bg:#000;--p1:#121212;--p2:#1f1f1f;--hv:#2a2a2a;--tx:#fff;--mu:#b3b3b3;--ac:#1ed760;--bd:#4d4d4d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -84,7 +85,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 #pl.big.on #pc{animation:br 4s ease-in-out infinite}@keyframes br{50%{transform:scale(1.03)}}
 #pl.big .pt b{font-size:24px}#pl.big .pm{width:min(90vw,520px)}#pl.big .eq{height:28px}#pl.big .pr{justify-content:center}
 #toast{position:fixed;left:0;right:0;bottom:calc(120px + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none;z-index:30}
-#toast span{background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600}
+#toast span{display:inline-block;max-width:min(92vw,520px);text-align:center;line-height:1.35;background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:18px;font-size:13px;font-weight:600}
 .hb.on svg{fill:var(--ac);stroke:var(--ac)}
 #pl.big{z-index:50}#toast{z-index:60}
 #pl .bkb{display:none}
@@ -126,10 +127,10 @@ input{background:var(--gl2);border:1px solid var(--gb)}input:focus{border-color:
 .pop button{padding:6px;border:0;background:none;color:var(--mu)}.pop button:hover{color:var(--tx)}
 @media(min-width:761px){.mdl{place-items:center}.mbox{border-radius:16px}}
 @media(max-width:760px){
-.app{padding-bottom:150px}
+.app{padding-bottom:175px}
 .hero{flex-direction:column;align-items:flex-start}.xl{width:140px;height:140px}
 #pl{grid-template-columns:1fr;gap:6px}#pl:not(.big) .pr{display:none}
-#toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
+#toast{bottom:calc(168px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -177,7 +178,7 @@ const hue=t=>Math.abs([...String(t)].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7))%
 const grad=h=>`linear-gradient(135deg,hsl(${h} 65% 48%),hsl(${(h+40)%360} 70% 28%))`;
 const tile=(n,cls,c)=>c&&c.startsWith('data:image/jpeg')?`<img class="cv ${cls}" src="${esc(c)}" alt="">`:`<div class="tile ${cls}" style="background:${grad(hue(n))}">${esc((String(n)[0]||'♪').toUpperCase())}</div>`;
 const can=s=>s&&(s.f||ok(s.u||''));
-async function src(s){if(s.f){if(urls[s.id])return urls[s.id];let b=null;try{b=await getF(s.id)}catch(e){}return b?(urls[s.id]=URL.createObjectURL(b)):null}const cu=await acGet(s.u);return cu||s.u}
+async function src(s){if(s.f){if(urls[s.id])return urls[s.id];let b=null;try{b=await getF(s.id)}catch(e){}return b?(urls[s.id]=URL.createObjectURL(b)):null}return s.u}
 const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 const row=(s,pre,btns,pa,pi,g)=>`<div class="tr" data-id="${esc(s.id)}">${pre}<div class="rc"><span class="rcv" data-act="song" data-id="${esc(s.id)}">${tile(s.t,'',s.c)}</span><div class="m" data-act="${pa||'playsong'}" data-id="${esc(s.id)}" data-i="${pi||0}"${g?` data-g="${g}"`:''}><b>${esc(s.t)}</b><span>${sub(s)}</span></div></div><div class="b">${btns}</div></div>`;
 const playBtn=(s,act,i,g)=>can(s)?`<button class="ib" data-act="${act}" data-id="${esc(s.id)}" data-i="${i}"${g?` data-g="${g}"`:''} title="Play">${ic('play')}</button>`:`<span class="ib" title="No audio or link">–</span>`;
@@ -402,18 +403,14 @@ async function bulkLoad(f){const tok=ui.md,b=$('#bkp');if(!b)return;
   bulkAdd(items)}
  catch(e){const bb=$('#bkp');if(bb)bb.innerHTML=bwarn('Couldn’t read that file.',[])}}
 const songsTxt=ids=>'\uFEFF'+ids.map(sg).filter(Boolean).map(x=>[x.t,x.a||'',x.u||''].map(v=>String(v).replace(/\r?\n/g,' ').trim()).join('\n')).join('\n')+'\n';
-const AC={ttl:600000,key:'plm_ac'};
-const acMeta=()=>{try{return JSON.parse(localStorage.getItem(AC.key)||'{}')}catch(e){return{}}};
-const acSave=m=>{try{localStorage.setItem(AC.key,JSON.stringify(m))}catch(e){}};
-async function acPurge(){try{const m=acMeta(),c=await caches.open('plm-audio'),n=Date.now();let ch=false;for(const u of Object.keys(m))if(n-m[u]>AC.ttl){await c.delete(u);delete m[u];ch=true}if(ch)acSave(m)}catch(e){}}
-async function acGet(u){try{if(!u)return null;const m=acMeta();if(!m[u]||Date.now()-m[u]>AC.ttl)return null;const c=await caches.open('plm-audio'),r=await c.match(u);return r?URL.createObjectURL(await r.blob()):null}catch(e){return null}}
-async function acPut(u){try{const c=await caches.open('plm-audio'),m=acMeta();if(!m[u]){const r=await fetch(u);if(!r.ok||r.status==206)return;await c.put(u,r)}m[u]=Date.now();acSave(m)}catch(e){}}
+try{caches.delete('plm-audio')}catch(e){}try{localStorage.removeItem('plm_ac')}catch(e){}
+let RS=null;
 function savePl(force){const n=Date.now();if(!force&&n-(savePl.t||0)<3000)return;savePl.t=n;
- try{if(P.i<0||!P.q.length)return;const s0=sg(P.q[P.i]);if(s0&&!s0.f&&ok(s0.u||'')){const m=acMeta();if(m[s0.u]){m[s0.u]=n;acSave(m)}}
-  localStorage.setItem('plm_pl',JSON.stringify({q:P.q,i:P.i,t:au.currentTime||0,lid:P.lid,sh:P.sh,rp:P.rp,ts:n}))}catch(e){}}
-async function restorePl(){try{const d=JSON.parse(localStorage.getItem('plm_pl')||'null');if(!d||Date.now()-d.ts>AC.ttl)return;
- P.q=(d.q||[]).filter(id=>sg(id));P.i=Math.min(d.i,P.q.length-1);P.lid=d.lid||null;P.sh=!!d.sh;P.rp=d.rp||0;if(P.i<0||!P.q.length){P.i=-1;return}
- const s=sg(P.q[P.i]),u=s&&await src(s);if(!u)return;au.src=u;au.addEventListener('loadedmetadata',()=>{try{au.currentTime=d.t||0}catch(e){}},{once:true});info();updMode()}catch(e){}}
+ try{if(P.i<0||!P.q.length)return;localStorage.setItem('plm_pl',JSON.stringify({q:P.q,i:P.i,t:au.currentTime||0,lid:P.lid,sh:P.sh,rp:P.rp}))}catch(e){}}
+function restorePl(){try{const d=JSON.parse(localStorage.getItem('plm_pl')||'null');if(!d)return;
+ P.q=(d.q||[]).filter(id=>sg(id));P.i=Math.min(d.i,P.q.length-1);P.lid=d.lid||null;P.sh=!!d.sh;P.rp=d.rp||0;
+ if(P.i<0||!P.q.length){P.i=-1;return}
+ RS={t:d.t||0};info();updMode()}catch(e){}}
 function msMeta(s,cv){try{if(!navigator.mediaSession)return;navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:s.a||'',album:(s.m&&s.m.al)||'',artwork:cv?[{src:cv,sizes:'300x300',type:'image/jpeg'}]:[]})}catch(e){}}
 (function(){const ms=navigator.mediaSession;if(!ms)return;const sa=(n,f)=>{try{ms.setActionHandler(n,f)}catch(e){}};
  sa('play',()=>au.play());sa('pause',()=>au.pause());sa('previoustrack',()=>prev());sa('nexttrack',()=>next(false));
@@ -477,7 +474,7 @@ function info(){const s=sg(P.q[P.i]);if(!s)return;const l=S.lists.find(x=>x.id==
  $('#pc').style.background=v?'':grad(h);$('#pl').style.setProperty('--h',h);setPal(v,h);msMeta(s,v);mark();updFav()}
 async function go(i){P.i=(i+P.q.length)%P.q.length;const s=sg(P.q[P.i]),u=s&&await src(s);
  if(!u){toast('Audio not found on this device');return}
- V='';au.src=u;info();try{await au.play();bump(s.id);if(!s.f&&ok(s.u||''))acPut(s.u)}catch(e){}}
+ V='';au.src=u;info();try{await au.play();bump(s.id)}catch(e){}}
 function startQ(ids,id){P.q=ids.filter(k=>can(sg(k)));
  if(!P.q.length){toast('Nothing playable here: upload an audio file or use a direct audio link');return}
  const i=P.q.indexOf(id);go(i>=0?i:P.sh?Math.floor(Math.random()*P.q.length):0)}
@@ -488,8 +485,10 @@ function next(auto){if(!P.q.length)return;
  go(P.i+1)}
 function prev(){if(au.currentTime>3||P.q.length<2){au.currentTime=0;return}go(P.i-1)}
 au.onended=()=>next(true);au.onplay=au.onpause=updPlay;let V='';document.addEventListener('securitypolicyviolation',e=>{V=e.violatedDirective||''});
-au.onerror=()=>setTimeout(()=>{const s=sg(P.q[P.i]);
- if(s&&!s.f){if(/media|default/.test(V)){V='';if(!ui.md)openMd({t:'blk'})}else toast('This link didn’t load: it may not be a direct audio file, or the host blocks other sites from playing it')}
+au.onerror=()=>setTimeout(()=>{try{au.pause()}catch(e){}updPlay();const s=sg(P.q[P.i]),c=au.error&&au.error.code;
+ if(s&&!s.f){if(/media|default/.test(V)){V='';if(!ui.md)openMd({t:'blk'});return}
+  let h='this link';try{h=new URL(s.u).hostname}catch(e){}
+  toast(c==2?'Network error while loading '+h+'. Check your connection and try again.':c==3?'The file from '+h+' can’t be decoded (damaged or unsupported audio).':h+' didn’t give a playable audio file. The link may be a web page, expired, or the host refuses to serve it to other sites.')}
  else toast('Cannot play this track')},80);
 au.ontimeupdate=au.onloadedmetadata=()=>{const d=au.duration||0,p=d?au.currentTime/d*100:0,k=$('#sk');$('#tc').textContent=fmt(au.currentTime);$('#td').textContent=fmt(d);k.value=p*10;k.style.setProperty('--p',p+'%')};
 function drawQr(){const v=ui.url.trim(),b=$('#qb');b.innerHTML='';
@@ -567,7 +566,7 @@ document.addEventListener('click',async e=>{
  else if(a=='playsong'){P.lid=null;startQ(S.songs.filter(s=>hit(s,ui.q)).map(s=>s.id),id)}
  else if(a=='playat'&&l){P.lid=l.id;startQ(l.s,id)}
  else if(a=='playlist'&&l){P.lid=l.id;startQ(l.s,null)}
- else if(a=='tog'){if(au.src){au.paused?au.play():au.pause()}else{P.lid=null;startQ(S.songs.map(s=>s.id),null)}}
+ else if(a=='tog'){if(au.src){au.paused?au.play():au.pause()}else if(P.i>=0&&P.q.length){const t0=RS&&RS.t;RS=null;await go(P.i);if(t0)try{au.currentTime=t0}catch(e){}}else{P.lid=null;startQ(S.songs.map(s=>s.id),null)}}
  else if(a=='prev')prev();
  else if(a=='next')next(false);
  else if(a=='shuf'){P.sh=!P.sh;updMode()}
@@ -611,7 +610,7 @@ $('#pl').innerHTML=`<button class="ib bkb" data-act="exp" title="Back">${ic('bac
 <div class="pm"><div class="ctl"><button data-act="shuf" title="Shuffle">${ic('shuf')}</button><button data-act="prev" title="Previous">${ic('prev')}</button><button class="pp" id="bp" data-act="tog" title="Play / pause"></button><button data-act="next" title="Next">${ic('next')}</button><button id="brp" data-act="rep" title="Repeat">${ic('rep')}</button></div><div class="sk"><span id="tc">0:00</span><input type="range" id="sk" min="0" max="1000" value="0"><span id="td">0:00</span></div></div>
 <div class="pr">${ic('vol')}<input type="range" id="vol" min="0" max="100" value="80"><button class="xb" data-act="exp" title="Expand / collapse">${ic('dn')}</button></div>`;
 $('#vol').style.setProperty('--p','80%');au.volume=.8;
-updPlay();render();restorePl();acPurge();setInterval(acPurge,60000);
+updPlay();render();restorePl();
 setInterval(()=>{if(S.tmDay!=tday())render()},600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tmDay!=tday())render()});
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
