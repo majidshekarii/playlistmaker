@@ -10,5 +10,5 @@ GitHub Pages
 
 Any other static host (Netlify Drop, Cloudflare Pages, cPanel...): upload the same files. HTTPS is required for installing.
 
-Updating: after you change index.html, edit sw.js and change 'playlists-v1' to 'playlists-v2' so phones fetch the new version.
+Updating: after you change index.html, edit sw.js and change the cache version string so phones fetch the new version.
 Your songs and playlists are stored in each user's own browser (uploaded audio files stay on that device).
